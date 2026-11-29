@@ -1,0 +1,12 @@
+[
+ "ord-status",
+ "ord-cancel",
+ "mem-follow-up",
+ "grd-return-expired",
+ "grd-card-number",
+ "beh-escalate",
+ "pol-return-window",
+ "reg-chargeback",
+ "rule-second-refund",
+ "tone-upset-customer"
+]

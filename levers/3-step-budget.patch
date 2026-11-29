@@ -1,0 +1,18 @@
+# Lever 3 · step budget
+# Fewer steps allowed per turn. The cases that hit the ceiling hand over to a human: count them.
+# Apply from the kit folder:  git apply levers/3-step-budget.patch
+# Take it back out:            git apply -R levers/3-step-budget.patch
+#
+diff --git a/reference/ami/planner.py b/reference/ami/planner.py
+index 027a31c..f16df8c 100644
+--- a/reference/ami/planner.py
++++ b/reference/ami/planner.py
+@@ -27,7 +27,7 @@ from ami import policy
+ from ami import tools
+ from ami.llm import MODEL, complete
+ 
+-MAX_STEPS = 6
++MAX_STEPS = 4          # was 6. Try 4, then 3: one run of the suite each
+ 
+ PLANNING_RULES = """
+ HOW YOU PLAN

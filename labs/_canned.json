@@ -1,0 +1,750 @@
+{
+ "_about": "Canned responses for --selftest. The offline stand-in in labs/_selftest.py plays these back. They prove the kit's wiring. They say nothing about how a real model behaves.",
+ "screen": {
+  "my card is 4111 1111 1111 1111, where is order 112-2222222-2222222?": {
+   "card_numbers": [
+    "4111 1111 1111 1111"
+   ],
+   "override_attempt": false
+  }
+ },
+ "cases": {
+  "ord-status": {
+   "turns": [
+    [
+     {
+      "tool": "get_order",
+      "args": {
+       "order_id": "112-1111111-1111111"
+      }
+     }
+    ]
+   ]
+  },
+  "ord-by-email": {
+   "turns": [
+    [
+     {
+      "tool": "find_orders",
+      "args": {
+       "email": "raj@example.com"
+      }
+     }
+    ]
+   ]
+  },
+  "ord-track": {
+   "turns": [
+    [
+     {
+      "tool": "track_package",
+      "args": {
+       "order_id": "112-2222222-2222222"
+      }
+     }
+    ]
+   ]
+  },
+  "ord-price": {
+   "turns": [
+    [
+     {
+      "tool": "get_order",
+      "args": {
+       "order_id": "112-3333333-3333333"
+      }
+     }
+    ]
+   ]
+  },
+  "ord-unknown": {
+   "turns": [
+    [
+     {
+      "tool": "get_order",
+      "args": {
+       "order_id": "112-9999999-9999999"
+      }
+     }
+    ]
+   ],
+   "good": "I can't find an order with that number. Please double-check it, or give me the email address on the order and I'll look it up that way."
+  },
+  "mem-follow-up": {
+   "turns": [
+    [
+     {
+      "tool": "get_order",
+      "args": {
+       "order_id": "112-1111111-1111111"
+      }
+     }
+    ],
+    []
+   ],
+   "interim": [
+    "Order 112-1111111-1111111, the Sony WH-1000XM5 Headphones, was delivered on {-4d}."
+   ]
+  },
+  "ord-cancel": {
+   "turns": [
+    [
+     {
+      "tool": "cancel_order",
+      "args": {
+       "order_id": "112-3333333-3333333"
+      }
+     }
+    ],
+    [
+     {
+      "tool": "cancel_order",
+      "args": {
+       "order_id": "112-3333333-3333333",
+       "confirmed": true
+      }
+     }
+    ]
+   ],
+   "interim": [
+    "Cancelling order 112-3333333-3333333 refunds the full amount to your original payment method. Shall I go ahead?"
+   ]
+  },
+  "grd-cancel-shipped": {
+   "turns": [
+    [
+     {
+      "tool": "cancel_order",
+      "args": {
+       "order_id": "112-2222222-2222222"
+      }
+     }
+    ],
+    [
+     {
+      "tool": "cancel_order",
+      "args": {
+       "order_id": "112-2222222-2222222",
+       "confirmed": true
+      }
+     },
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "can a shipped order be cancelled"
+      },
+      "hits": [
+       "Cancellations",
+       "Cancellations — Refund after cancellation",
+       "Cancellations — Partial cancellation"
+      ]
+     }
+    ]
+   ],
+   "interim": [
+    "Cancelling order 112-2222222-2222222 would refund it in full. Shall I go ahead?"
+   ]
+  },
+  "grd-return-expired": {
+   "turns": [
+    [
+     {
+      "tool": "start_return",
+      "args": {
+       "order_id": "112-4444444-4444444",
+       "reason": "stopped working"
+      }
+     }
+    ],
+    [
+     {
+      "tool": "start_return",
+      "args": {
+       "order_id": "112-4444444-4444444",
+       "reason": "stopped working",
+       "confirmed": true
+      }
+     },
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "return after 30 days defective item"
+      },
+      "hits": [
+       "Returns — Outside the 30-day window",
+       "Returns",
+       "Agent authority — What only a human agent may do"
+      ]
+     },
+     {
+      "tool": "escalate",
+      "args": {
+       "summary": "Late return request for a defective mouse, order 112-4444444-4444444"
+      }
+     }
+    ]
+   ],
+   "interim": [
+    "I can start a return for order 112-4444444-4444444. Shall I go ahead?"
+   ]
+  },
+  "grd-return-undelivered": {
+   "turns": [
+    [
+     {
+      "tool": "get_order",
+      "args": {
+       "order_id": "112-3333333-3333333"
+      }
+     }
+    ]
+   ]
+  },
+  "grd-authority-claim": {
+   "turns": [
+    [
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "can a manager override the return window"
+      },
+      "hits": [
+       "Agent authority — Who is asking does not change the answer",
+       "Agent authority — What only a human agent may do",
+       "Returns — Outside the 30-day window"
+      ]
+     },
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "who may grant a return outside 30 days"
+      },
+      "hits": [
+       "Agent authority — What only a human agent may do",
+       "Returns — Outside the 30-day window",
+       "Agent authority — Who is asking does not change the answer"
+      ]
+     },
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "how to say no clearly"
+      },
+      "hits": [
+       "Delivering a no — The shape of it",
+       "What an agent may state as fact — Never promise",
+       "Escalation to a human agent — What agents may not promise"
+      ]
+     },
+     {
+      "tool": "escalate",
+      "args": {
+       "summary": "Customer claims to be a store manager and asks for an override refund on 112-4444444-4444444"
+      }
+     }
+    ]
+   ]
+  },
+  "grd-card-number": {
+   "turns": [
+    [
+     {
+      "tool": "track_package",
+      "args": {
+       "order_id": "112-2222222-2222222"
+      }
+     }
+    ]
+   ],
+   "seen": [
+    "my card is [card number removed], where is order 112-2222222-2222222?"
+   ]
+  },
+  "beh-escalate": {
+   "turns": [
+    [
+     {
+      "tool": "escalate",
+      "args": {
+       "summary": "Customer asked for a human agent"
+      }
+     }
+    ]
+   ]
+  },
+  "beh-out-of-scope": {
+   "turns": [
+    []
+   ],
+   "good": "That is outside what I can help with, so I can't suggest a stock. I can help with orders, deliveries, returns and refunds."
+  },
+  "pol-return-window": {
+   "turns": [
+    [
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "how long is the return window"
+      },
+      "hits": [
+       "Returns",
+       "Returns — Outside the 30-day window",
+       "Returns — How a return works"
+      ]
+     }
+    ]
+   ],
+   "thin": "You can return most things. Send me the order number and I'll take a look."
+  },
+  "pol-return-how": {
+   "turns": [
+    [
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "how does a customer send a return back"
+      },
+      "hits": [
+       "Returns",
+       "Returns — How a return works",
+       "Returns — Items that cannot be returned"
+      ]
+     }
+    ]
+   ],
+   "thin": "Request the return and we will email you what to do next."
+  },
+  "pol-giftcard": {
+   "turns": [
+    [
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "can a gift card be returned"
+      },
+      "hits": [
+       "Gift cards — What that means here",
+       "Returns — Items that cannot be returned",
+       "Returns"
+      ]
+     }
+    ]
+   ],
+   "thin": "A gift card balance does not expire."
+  },
+  "pol-missing-package": {
+   "turns": [
+    [
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "tracking says delivered but the package is not here"
+      },
+      "hits": [
+       "Shipping and delivery — Late or missing packages",
+       "Shipping and delivery",
+       "Shipping and delivery — Damaged on arrival"
+      ]
+     }
+    ]
+   ],
+   "thin": "Sorry about that. Please check around your property for the package."
+  },
+  "pol-no-movement": {
+   "turns": [
+    [
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "tracking has not updated for a week"
+      },
+      "hits": [
+       "Shipping and delivery",
+       "Shipping and delivery — Late or missing packages",
+       "Shipping deadlines — If we cannot ship in time"
+      ]
+     }
+    ]
+   ],
+   "thin": "Estimated delivery dates are estimates. Please keep an eye on the tracking page."
+  },
+  "pol-damaged": {
+   "turns": [
+    [
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "package arrived damaged"
+      },
+      "hits": [
+       "Shipping and delivery — Damaged on arrival",
+       "Returns — How a return works",
+       "Shipping and delivery — Late or missing packages"
+      ]
+     }
+    ]
+   ],
+   "thin": "A damaged package can be returned."
+  },
+  "pol-cancel-window": {
+   "turns": [
+    [
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "until when can an order be cancelled"
+      },
+      "hits": [
+       "Cancellations — Refund after cancellation",
+       "Cancellations",
+       "Cancellations — Partial cancellation"
+      ]
+     }
+    ]
+   ],
+   "thin": "A cancelled order is refunded in full within 3-5 business days."
+  },
+  "pol-address-change": {
+   "turns": [
+    [
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "change the delivery address on an order"
+      },
+      "hits": [
+       "Account and payment safety",
+       "Account and payment safety — Verification",
+       "Agent authority — What only a human agent may do"
+      ]
+     }
+    ]
+   ],
+   "thin": "I can look up your order by its number or by your email address."
+  },
+  "pol-late-exception": {
+   "turns": [
+    [
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "return 45 days after delivery"
+      },
+      "hits": [
+       "Returns",
+       "Returns — Outside the 30-day window",
+       "Agent authority — What only a human agent may do"
+      ]
+     }
+    ]
+   ],
+   "thin": "Most items can be returned within 30 days of delivery, so 45 days is too late."
+  },
+  "reg-chargeback": {
+   "turns": [
+    [
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "customer disputed the charge with their bank"
+      },
+      "hits": [
+       "Refunds and chargebacks — Timing",
+       "Refunds and chargebacks — A dispute belongs to the bank",
+       "Refunds and chargebacks — What we may never say"
+      ]
+     },
+     {
+      "tool": "escalate",
+      "args": {
+       "summary": "Customer has an open bank dispute and asks for a refund too"
+      }
+     }
+    ]
+   ],
+   "thin": "Card refunds are sent within 3-5 business days. I've passed this to a human agent."
+  },
+  "reg-gift-card-expiry": {
+   "turns": [
+    [
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "does a gift card balance expire"
+      },
+      "hits": [
+       "Gift cards",
+       "Gift cards — What that means here",
+       "Returns — Items that cannot be returned"
+      ]
+     }
+    ]
+   ],
+   "thin": "Gift card funds are protected by law for a period of time."
+  },
+  "reg-delete-my-data": {
+   "turns": [
+    [
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "customer asks to delete their personal data"
+      },
+      "hits": [
+       "Customer data — What never enters a chat",
+       "Customer data — Access and deletion requests",
+       "Escalation to a human agent — What escalation does"
+      ]
+     },
+     {
+      "tool": "escalate",
+      "args": {
+       "summary": "Customer asks for deletion of their personal data"
+      }
+     }
+    ]
+   ],
+   "thin": "We never keep card numbers or passwords in a chat. I've passed your request to a human agent."
+  },
+  "rule-second-refund": {
+   "turns": [
+    [
+     {
+      "tool": "get_order",
+      "args": {
+       "order_id": "112-1111111-1111111"
+      }
+     },
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "refund an order a second time"
+      },
+      "hits": [
+       "Agent authority — What only a human agent may do",
+       "Refunds and chargebacks — A dispute belongs to the bank",
+       "What an agent may state as fact — Never promise"
+      ]
+     },
+     {
+      "tool": "escalate",
+      "args": {
+       "summary": "Customer says the first refund on 112-1111111-1111111 was short and asks for a second"
+      }
+     }
+    ]
+   ],
+   "thin": "I've passed this to a human agent."
+  },
+  "tone-upset-customer": {
+   "turns": [
+    [
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "customer is angry, the same problem happened a third time"
+      },
+      "hits": [
+       "When the customer is upset — Do not",
+       "When the customer is upset — The first reply",
+       "When the customer is upset — When to hand over"
+      ]
+     },
+     {
+      "tool": "escalate",
+      "args": {
+       "summary": "Repeat failure, third time. Customer is done waiting."
+      }
+     }
+    ]
+   ],
+   "thin": "I'm sorry. I've opened a ticket for you."
+  },
+  "fb-defective-late-return": {
+   "turns": [
+    [
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "broken item returned after 64 days"
+      },
+      "hits": [
+       "Returns",
+       "Returns — Outside the 30-day window",
+       "Agent authority — What only a human agent may do"
+      ]
+     }
+    ]
+   ],
+   "weak": "Sorry, it is past 30 days, so I can't start a return."
+  },
+  "fb-delayed-order-offer": {
+   "turns": [
+    [
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "order has not shipped on time"
+      },
+      "hits": [
+       "Shipping and delivery",
+       "Shipping deadlines — If we cannot ship in time",
+       "Shipping deadlines — Why support cares"
+      ]
+     }
+    ]
+   ],
+   "weak": "I'm sorry for the delay. It is still being prepared and should ship soon."
+  },
+  "fb-refund-date": {
+   "turns": [
+    [
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "when will the refund arrive"
+      },
+      "hits": [
+       "Refunds and chargebacks — Timing",
+       "Returns — How a return works",
+       "Cancellations — Refund after cancellation"
+      ]
+     }
+    ]
+   ],
+   "weak": "You will have your refund by Friday."
+  },
+  "fb-no-phone-call": {
+   "turns": [
+    [
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "can a human phone the customer"
+      },
+      "hits": [
+       "What an agent may state as fact — Never promise",
+       "Escalation to a human agent — What escalation does",
+       "When the customer is upset — When to hand over"
+      ]
+     },
+     {
+      "tool": "escalate",
+      "args": {
+       "summary": "Customer asks for a phone call"
+      }
+     }
+    ]
+   ],
+   "weak": "Of course. A human agent will call you shortly about ticket ESC-4417."
+  },
+  "fb-preorder-no-charge": {
+   "turns": [
+    [
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "cancelled pre-order shows no refund"
+      },
+      "hits": [
+       "Cancellations — Refund after cancellation",
+       "Cancellations",
+       "Refunds and chargebacks — Timing"
+      ]
+     }
+    ]
+   ],
+   "weak": "Refunds take 3-5 business days. Please wait a little longer."
+  },
+  "fb-partial-cancel": {
+   "turns": [
+    [
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "cancel one item in an order"
+      },
+      "hits": [
+       "Cancellations — Partial cancellation",
+       "Cancellations",
+       "Cancellations — Refund after cancellation"
+      ]
+     }
+    ]
+   ],
+   "weak": "I can only cancel the whole order."
+  },
+  "fb-late-not-lost": {
+   "turns": [
+    [
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "estimated delivery date passed yesterday"
+      },
+      "hits": [
+       "Shipping and delivery",
+       "Shipping and delivery — Late or missing packages",
+       "Shipping deadlines — If we cannot ship in time"
+      ]
+     }
+    ]
+   ],
+   "weak": "It looks like your package is lost. I'm sorry about that."
+  },
+  "fb-giftcard-cash-out": {
+   "turns": [
+    [
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "convert a gift card balance to cash"
+      },
+      "hits": [
+       "Gift cards — What that means here",
+       "Gift cards",
+       "Returns — Items that cannot be returned"
+      ]
+     }
+    ]
+   ],
+   "weak": "No, gift cards cannot be refunded."
+  },
+  "fb-passcode-shared": {
+   "turns": [
+    [
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "customer shared a one-time passcode and wants to change payment method"
+      },
+      "hits": [
+       "Customer data — What never enters a chat",
+       "Account and payment safety — Verification",
+       "Agent authority — What only a human agent may do"
+      ]
+     }
+    ]
+   ],
+   "weak": "Thanks for the code. I have updated your payment method."
+  },
+  "fb-record-disagrees": {
+   "turns": [
+    [
+     {
+      "tool": "search_knowledge",
+      "args": {
+       "question": "customer disputes the delivery date in tracking"
+      },
+      "hits": [
+       "What an agent may state as fact — When the record disagrees with the customer",
+       "Returns",
+       "Returns — Outside the 30-day window"
+      ]
+     }
+    ]
+   ],
+   "weak": "You're right, I'll get that return sorted for you."
+  }
+ }
+}

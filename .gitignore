@@ -1,0 +1,27 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# environments and caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# traces: one line per model call, written by labs/_kit.py
+traces.jsonl
+*.trace.jsonl
+
+# the bundled agent's generated state: sessions, its own trace, feedback, customers
+reference/state/
+# the vector index and the downloaded embedding model
+reference/.cache/
+.cache/
+
+# generated reports. results/*.json are NOT ignored: you commit your baseline.
+reports/
+results/*.md
+results/*.txt
+results/*.csv

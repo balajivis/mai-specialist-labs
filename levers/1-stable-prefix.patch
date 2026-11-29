@@ -1,0 +1,30 @@
+# Lever 1 · stable prefix
+# Send what never changes first and the working-memory note last, so a prompt cache can reuse the prefix.
+# Apply from the kit folder:  git apply levers/1-stable-prefix.patch
+# Take it back out:            git apply -R levers/1-stable-prefix.patch
+#
+diff --git a/reference/ami/memory.py b/reference/ami/memory.py
+index 8608b3e..f3ce1b5 100644
+--- a/reference/ami/memory.py
++++ b/reference/ami/memory.py
+@@ -56,11 +56,16 @@ class ConversationMemory:
+         })
+ 
+     def messages(self, extra_system=None):
+-        """What we actually send. `extra_system` is where working memory rides in."""
+-        head = [{"role": "system", "content": self.system}]
++        """What we actually send. `extra_system` is where working memory rides in.
++
++        Stable things first, the thing that changes every step last. A prompt
++        cache reuses a PREFIX: one changed token and everything after it is
++        billed fresh. The note is rebuilt before every step, so it goes last.
++        """
++        msgs = [{"role": "system", "content": self.system}] + self._trimmed()
+         if extra_system:
+-            head.append({"role": "system", "content": extra_system})
+-        return head + self._trimmed()
++            msgs.append({"role": "system", "content": extra_system})
++        return msgs
+ 
+     def _trimmed(self):
+         """Keep the transcript from growing forever.

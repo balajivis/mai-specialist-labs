@@ -1,0 +1,7 @@
+openai>=1.40
+python-dotenv>=1.0
+rich>=13.7
+# The bundled agent retrieves its policy documents from a vector database.
+# chromadb brings onnxruntime, tokenizers and numpy with it, which is what the
+# small local embedding model runs on. No PyTorch.
+chromadb>=1.0

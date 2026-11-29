@@ -1,0 +1,56 @@
+# Lever 2 · compact results
+# Keep only what the model needs from a tool result. Every result is re-sent on every later step.
+# Apply from the kit folder:  git apply levers/2-compact-results.patch
+# Take it back out:            git apply -R levers/2-compact-results.patch
+#
+diff --git a/reference/ami/memory.py b/reference/ami/memory.py
+index 8608b3e..13c5ee5 100644
+--- a/reference/ami/memory.py
++++ b/reference/ami/memory.py
+@@ -33,6 +33,21 @@ from ami import STATE         # where generated state goes
+ TODAY = date.today().isoformat()
+ 
+ 
++# What the model needs from a tool result in order to answer. The full result
++# still goes to the audit log; this is only what is re-sent on every later step.
++KEEP = {
++    # the passages are the heavy result: three policy chunks, re-sent every step
++    "search_knowledge": lambda r: {"passages": [
++        {"policy": p["policy"], "text": p["text"]} for p in r["passages"]]},
++    # the full scan history, when the question is nearly always "where is it now"
++    "track_package":    lambda r: {"carrier": r["carrier"], "eta": r["eta"],
++                                   "latest": r["events"][-1:]},
++}
++# get_order and find_orders are already small. Leave them alone.
++# Dropping "source" and "category" is a guess: if the agent stops citing, put
++# "source" back. That is what the score column is for.
++
++
+ class ConversationMemory:
+     """The dialogue transcript, in the shape the model expects."""
+ 
+@@ -48,7 +63,10 @@ class ConversationMemory:
+         """Takes the raw model message (it may carry tool_calls)."""
+         self.history.append(message)
+ 
+-    def add_observation(self, tool_call_id, result):
++    def add_observation(self, tool_call_id, result, tool=None):
++        shrink = KEEP.get(tool)
++        if shrink and isinstance(result, dict) and "error" not in result:
++            result = shrink(result)
+         self.history.append({
+             "role": "tool",
+             "tool_call_id": tool_call_id,
+diff --git a/reference/ami/planner.py b/reference/ami/planner.py
+index 027a31c..eb33551 100644
+--- a/reference/ami/planner.py
++++ b/reference/ami/planner.py
+@@ -133,7 +133,7 @@ def react(convo, work, trace=True, steps=None, longterm=None, extra=None):
+                 print(f"      Action: {name}({arg_str})")
+                 print(f"      Observation: {json.dumps(result)}\n")
+ 
+-            convo.add_observation(call.id, result)
++            convo.add_observation(call.id, result, tool=name)
+ 
+     return ("I'm not able to sort this out myself. Let me get a human agent "
+             "to take a look.")

@@ -1,0 +1,5 @@
+# One line ending everywhere. The lever patches in levers/ are applied with
+# `git apply`, which is strict about it, and the golden set is hashed.
+* text=auto eol=lf
+*.png binary
+*.jpg binary

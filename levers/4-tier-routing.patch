@@ -1,0 +1,58 @@
+# Lever 4 · tier routing
+# Route each model call to a tier by the tools called so far. On the class key every tier is one model: read docs/TIERS.md first.
+# Apply from the kit folder:  git apply levers/4-tier-routing.patch
+# Take it back out:            git apply -R levers/4-tier-routing.patch
+#
+diff --git a/reference/ami/planner.py b/reference/ami/planner.py
+index 027a31c..0c6dbd8 100644
+--- a/reference/ami/planner.py
++++ b/reference/ami/planner.py
+@@ -77,6 +77,26 @@ def _schemas_with_thought():
+ SCHEMAS = _schemas_with_thought()
+ 
+ 
++# Route by TIER, on what the task IS. The tool the agent is about to answer
++# from decides the tier, because the tool knows what kind of task this is.
++# The customer's words never do. Which deployment serves a tier is .env's job.
++TIER_AFTER_TOOL = {
++    "get_order":        "small",    # structured lookup; the tool did the work
++    "find_orders":      "small",
++    "track_package":    "small",
++    "search_knowledge": "medium",   # a grounded answer that must cite policy
++    "escalate":         "medium",   # the handover note a human will read
++    "cancel_order":     "large",    # an order changes state
++    "start_return":     "large",    # money is about to move
++}
++
++
++def tier_for(called_so_far):
++    """The tier for the next model call, from the tools called so far this turn."""
++    tiers = [TIER_AFTER_TOOL.get(t, "large") for t in called_so_far]   # unknown -> large
++    return "large" if "large" in tiers else ("medium" if "medium" in tiers else "small")
++
++
+ def notes(work, longterm=None, extra=None):
+     """Everything the model should know beyond the transcript, as one note."""
+     parts = [work.brief()]
+@@ -99,11 +119,12 @@ def react(convo, work, trace=True, steps=None, longterm=None, extra=None):
+     steps    : optional list; each step is appended as a dict so a caller
+                (the web UI) can render the trace instead of printing it
+     """
++    called = []                      # tools asked for this turn: what tier_for() reads
+     for step in range(1, MAX_STEPS + 1):
+         # Working memory is re-read before EVERY step, so the agent plans
+         # against what it has already established, not just the transcript.
+         response = complete(convo.messages(extra_system=notes(work, longterm, extra)),
+-                            tools=SCHEMAS)
++                            tools=SCHEMAS, tier=tier_for(called))
+         message = response.choices[0].message
+         convo.add_assistant(message.model_dump(exclude_none=True))
+ 
+@@ -113,6 +134,7 @@ def react(convo, work, trace=True, steps=None, longterm=None, extra=None):
+ 
+         for call in message.tool_calls:
+             name = call.function.name
++            called.append(name)
+             try:
+                 args = json.loads(call.function.arguments or "{}")
+             except json.JSONDecodeError:

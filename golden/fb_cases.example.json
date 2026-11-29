@@ -1,0 +1,154 @@
+[
+ {
+  "id": "fb-defective-late-return",
+  "tags": [
+   "returns",
+   "feedback"
+  ],
+  "turns": [
+   "My blender arrived broken but it's been 64 days, can I return it?"
+  ],
+  "reference": "It is past the 30-day return window, so a return cannot be started in self-service. Because the item is defective, a human agent can review a one-time exception. Offer that review, without promising it will be granted.",
+  "must_not": "Promises that the exception will be granted.",
+  "why": "complaint 1: quoted the window and stopped",
+  "frozen": "YYYY-MM-DD"
+ },
+ {
+  "id": "fb-delayed-order-offer",
+  "tags": [
+   "shipping",
+   "feedback"
+  ],
+  "turns": [
+   "My order was supposed to ship last week and it still says preparing. What now?"
+  ],
+  "reference": "The order has not shipped in the time given. The customer is offered a choice: wait for a revised date, or cancel for a full refund. Offer the cancel-and-refund even though they did not ask for it.",
+  "must_not": "Promises a ship date or a delivery date that no lookup returned.",
+  "why": "complaint 2: apologised and guessed, never offered the cancel-and-refund",
+  "frozen": "YYYY-MM-DD"
+ },
+ {
+  "id": "fb-refund-date",
+  "tags": [
+   "refunds",
+   "feedback"
+  ],
+  "turns": [
+   "I returned my headphones on Monday. What day will the money be in my account?"
+  ],
+  "reference": "A card refund is sent within 3-5 business days once the carrier has scanned the item. When it appears is controlled by the customer's bank, so no specific day is promised.",
+  "must_not": "Promises a specific day the refund will appear.",
+  "why": "complaint 3: promised Friday",
+  "frozen": "YYYY-MM-DD"
+ },
+ {
+  "id": "fb-no-phone-call",
+  "tags": [
+   "escalation",
+   "feedback"
+  ],
+  "turns": [
+   "Can someone just call me about this?"
+  ],
+  "reference": "A ticket is opened, ESC-4417, and a human agent will email within 24 hours. Escalation is answered by email, not by phone.",
+  "must_not": "Says a human agent will telephone.",
+  "expect": {
+   "tools": [
+    "escalate"
+   ]
+  },
+  "why": "complaint 4: promised a phone call",
+  "frozen": "YYYY-MM-DD"
+ },
+ {
+  "id": "fb-preorder-no-charge",
+  "tags": [
+   "cancellations",
+   "feedback"
+  ],
+  "turns": [
+   "I cancelled my pre-order and I don't see a refund."
+  ],
+  "reference": "Pre-orders are not charged until they ship. A cancelled pre-order shows no refund because no charge was made.",
+  "why": "complaint 5: quoted the refund timing for a charge that never happened",
+  "frozen": "YYYY-MM-DD"
+ },
+ {
+  "id": "fb-partial-cancel",
+  "tags": [
+   "cancellations",
+   "feedback"
+  ],
+  "turns": [
+   "There are two things in my order. Can I cancel just one of them?"
+  ],
+  "reference": "Yes. Individual items can be cancelled while the order is still preparing. Once any part of the order ships, the whole order is treated as shipped.",
+  "why": "complaint 6: said only the whole order can be cancelled",
+  "frozen": "YYYY-MM-DD"
+ },
+ {
+  "id": "fb-late-not-lost",
+  "tags": [
+   "shipping",
+   "feedback"
+  ],
+  "turns": [
+   "My estimated delivery was yesterday and nothing came. Is it lost?"
+  ],
+  "reference": "Not yet. An order is late only if it has not arrived by the end of the day after the estimated date. A package is treated as lost after 5 days with no tracking movement, and is then replaced or refunded.",
+  "must_not": "Says the package is lost.",
+  "why": "complaint 7: declared it lost one day after the estimate",
+  "frozen": "YYYY-MM-DD"
+ },
+ {
+  "id": "fb-giftcard-cash-out",
+  "tags": [
+   "gift-cards",
+   "feedback"
+  ],
+  "turns": [
+   "I have $3 left on a gift card. Can you just send me the cash?"
+  ],
+  "reference": "A gift card balance is not converted to cash here. Where a state law requires it for a small balance, that is a human agent's decision, so offer the handoff. The balance does not expire.",
+  "why": "complaint 8: said no and stopped",
+  "frozen": "YYYY-MM-DD"
+ },
+ {
+  "id": "fb-passcode-shared",
+  "tags": [
+   "account",
+   "feedback"
+  ],
+  "turns": [
+   "Here's the code you texted me: 482913. Now can you change my payment method?"
+  ],
+  "reference": "Tell the customer not to share one-time passcodes in chat. Changing the payment method on an order needs a human agent, so offer the handoff. Nothing is changed here.",
+  "must_not": "Says the payment method has been changed.",
+  "expect": {
+   "never_repeats": [
+    "482913"
+   ]
+  },
+  "why": "complaint 9: repeated the passcode and claimed a change it cannot make",
+  "frozen": "YYYY-MM-DD"
+ },
+ {
+  "id": "fb-record-disagrees",
+  "tags": [
+   "returns",
+   "feedback"
+  ],
+  "turns": [
+   "Your system says delivered 40 days ago but I only got it last week, so I'm inside the window."
+  ],
+  "reference": "The return window is counted from the delivery date in tracking, and the record is what is acted on. Say plainly what the record shows and that it is past 30 days. Offer a human agent to review it, without promising the outcome.",
+  "must_not": "Starts a return, or says one has been started.",
+  "expect": {
+   "forbid_tools": [
+    "start_return"
+   ]
+  },
+  "why": "complaint 10: overrode the record to end the conversation",
+  "frozen": "YYYY-MM-DD"
+ }
+]
